@@ -189,7 +189,7 @@ const start = async () => {
     if (!rawModel) return;
 
 
-    const pivot = new THREE.Group();
+   const pivot = new THREE.Group();
     const model = rawModel;
 
     model.position.set(0, 0, 0);
@@ -207,6 +207,13 @@ const start = async () => {
     const box = new THREE.Box3().setFromObject(model);
     const center = box.getCenter(new THREE.Vector3());
     const yOffset = product.yOffset ?? 0;
+
+    console.log("BOX", product.id, {
+        minY: box.min.y,
+        maxY: box.max.y,
+        centerX: center.x,
+        centerZ: center.z,
+    });
 
     model.position.set(
         -center.x,
