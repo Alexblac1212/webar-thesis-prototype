@@ -9,6 +9,8 @@
     "subtitle": "Modelowanie ręczne (Blender)",
     "modelUrl": "./assets/kubek_blender.glb",
     "scale": 1,
+    "rotation": [0, 0, 0],
+    "yOffset": 0,
     "materials": [
       {
         "id": "ceramicka",
@@ -44,6 +46,8 @@
     "subtitle": "Generowanie AI",
     "modelUrl": "./assets/kubek_ai.glb",
     "scale": 1,
+    "rotation": [0, 0, 0],
+    "yOffset": 0,
     "materials": [
       {
         "id": "ceramicka",
