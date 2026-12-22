@@ -173,58 +173,61 @@ const start = async () => {
     const loadedModels = new Map();
 
 
-    async function mountProduct(product) {
-        if (!product) return;
+   async function mountProduct(product) {
+    if (!product) return;
 
-        if (cleanupInteractions) {
-            cleanupInteractions();
-            cleanupInteractions = null;
-        }
-
-        if (activeModel) {
-            anchor.group.remove(activeModel);
-        }
-
-        const model = loadedModels.get(product.id);
-        if(!model) return;
-
-        activeModel = model;
-        activeModel.position.set(0, 0, 0);
-        activeModel.rotation.set(0, 0, 0);
-        activeModel.scale.setScalar(product.scale ?? 0.5);
-
-        if (Array.isArray(product.rotation) && product.rotation.length === 3) {
-            activeModel.rotation.set(
-                product.rotation[0],
-                product.rotation[1],
-                product.rotation[2]
-            );
-        }
-
-        activeModel.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(activeModel);
-        const center = box.getCenter(new THREE.Vector3());
-
-        const yOffset = product.yOffset ?? 0;
-        activeModel.position.set(
-            -center.x,
-            -box.min.y + yOffset,
-            -center.z
-        );
-
-        await applyMaterialVariant(activeModel, activeMaterial);
-        anchor.group.add(activeModel);
-
-
-        cleanupInteractions = setupModelInteractions({
-            container,
-            targetObject: activeModel,
-            isTracking: () => isTargetVisible,
-            baseScale: product.scale ?? 0.5,
-            onMeasureLatency: (ts) => telemetry.measureInteractionLatency(ts),
-        });
-
+    if (cleanupInteractions) {
+        cleanupInteractions();
+        cleanupInteractions = null;
     }
+
+    if (activeModel) {
+        anchor.group.remove(activeModel);
+    }
+
+    const rawModel = loadedModels.get(product.id);
+    if (!rawModel) return;
+
+
+    const pivot = new THREE.Group();
+    const model = rawModel;
+
+    model.position.set(0, 0, 0);
+    model.rotation.set(0, 0, 0);
+    model.scale.set(1, 1, 1);
+
+    if (Array.isArray(product.rotation) && product.rotation.length === 3) {
+        model.rotation.set(product.rotation[0], product.rotation[1], product.rotation[2]);
+    }
+
+    const baseScale = product.scale ?? 0.5;
+    model.scale.setScalar(baseScale);
+
+    model.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const center = box.getCenter(new THREE.Vector3());
+    const yOffset = product.yOffset ?? 0;
+
+    model.position.set(
+        -center.x,
+        -box.min.y + yOffset,
+        -center.z
+    );
+
+    pivot.add(model);
+    activeModel = pivot;
+
+    await applyMaterialVariant(activeModel, activeMaterial);
+    anchor.group.add(activeModel);
+
+    cleanupInteractions = setupModelInteractions({
+        container,
+        targetObject: activeModel,
+        isTracking: () => isTargetVisible,
+        baseScale: 1, 
+        onMeasureLatency: (ts) => telemetry.measureInteractionLatency(ts),
+    });
+}
 
 
     function loadProductModel(product, { mountImmediately = false} = {}) {
